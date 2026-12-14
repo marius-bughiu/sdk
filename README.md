@@ -1,3 +1,15 @@
+# Forever CLR for .NET 8 · .NET SDK toolset
+
+Forever CLR is an independent, open-source project that maintains .NET 8 after Microsoft's end of support by backporting applicable security fixes. This repository builds the SDK toolset used by the installer, the container build package, and the API compatibility tool and MSBuild task.
+
+The servicing branch here is [`release/8.0.1xx`](https://github.com/marius-bughiu/sdk/tree/release/8.0.1xx). Each stable .NET `10.0.P` servicing release maps to one Forever CLR `8.0.(100 + P)` release after all applicable advisories are resolved. For example, `10.0.16` maps to `8.0.116`. The SDK keeps its own feature-band version. Public NuGet packages use the `Forever.` prefix and preserve upstream assembly names. [Version policy](https://github.com/marius-bughiu/dotnet#release-versions)
+
+[Download Forever CLR releases](https://github.com/marius-bughiu/dotnet/releases) · [Track this component’s advisories](https://github.com/marius-bughiu/sdk/issues?q=is%3Aissue+label%3Anet8-servicing) · [Build this component](https://github.com/marius-bughiu/sdk/blob/release/8.0.1xx/.github/fork-release/build.md)
+
+---
+
+## Upstream project documentation
+
 ## Welcome to dotnet sdk
 
 This repository contains core functionality needed to create .NET projects that is shared between Visual Studio and the [.NET CLI](https://learn.microsoft.com/dotnet/core/tools/).
