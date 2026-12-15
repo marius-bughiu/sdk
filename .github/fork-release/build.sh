@@ -28,7 +28,7 @@ tree=ET.parse(path)
 ET.SubElement(tree.getroot().find('packageSources'),'add',key='forever-clr-candidate',value=str(Path(sys.argv[1]).resolve()))
 tree.write(path,encoding='utf-8',xml_declaration=True)
 PYTHON
-./eng/common/build.sh --restore --build --pack --ci --configuration Release -p:Test=false \
+./eng/common/build.sh --restore --build --pack --ci --configuration Release -p:Test=false -p:DotNetUseShippingVersions=true \
     -p:ForeverNuGetVersion=6.8.2-forever.116 -p:Version=8.0.134-forever.116 \
     -p:PreReleaseVersionLabel=forever -p:PreReleaseVersionIteration=116
 
@@ -45,13 +45,13 @@ unzip -tq "${toolsets[0]}"
 # are release files; only the selected consumable packages go to package feeds.
 packages=()
 for id in Microsoft.NET.Build.Containers Microsoft.DotNet.ApiCompat.Tool Microsoft.DotNet.ApiCompat.Task; do
-    candidates=("$out"/Shipping/"$id".[0-9]*.nupkg)
-    if (( ${#candidates[@]} != 1 )); then
+    package="$out/Shipping/$id.8.0.134-forever.116.nupkg"
+    if [[ ! -f "$package" ]]; then
         echo "Expected one shipping package for $id." >&2
         exit 1
     fi
-    unzip -tq "${candidates[0]}"
-    packages+=("${candidates[0]}")
+    unzip -tq "$package"
+    packages+=("$package")
 done
 
 mkdir "$stage/files" "$stage/packages"
