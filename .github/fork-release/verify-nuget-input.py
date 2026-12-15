@@ -7,7 +7,7 @@ import sys
 folder, pins = map(Path, sys.argv[1:])
 receipt = json.loads((folder/'receipt.json').read_text(encoding='utf-8-sig'))
 pin = json.loads(pins.read_text())['nuget']
-if receipt['version']!='6.8.2-forever.116' or receipt['commit']!=pin['source']:
+if receipt['version']!='6.8.2-forever.1160' or receipt['commit']!=pin['source']:
     raise SystemExit('NuGet receipt version or checked-out source disagrees with pin')
 observed = {path.name:hashlib.sha256(path.read_bytes()).hexdigest() for path in folder.glob('*.nupkg')}
 expected = {entry['file']:entry['sha256'].lower() for entry in receipt['packages']}

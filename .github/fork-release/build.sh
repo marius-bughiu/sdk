@@ -29,8 +29,8 @@ ET.SubElement(tree.getroot().find('packageSources'),'add',key='forever-clr-candi
 tree.write(path,encoding='utf-8',xml_declaration=True)
 PYTHON
 ./eng/common/build.sh --restore --build --pack --ci --configuration Release -p:Test=false -p:DotNetUseShippingVersions=true \
-    -p:ForeverNuGetVersion=6.8.2-forever.116 -p:Version=8.0.134-forever.116 \
-    -p:PreReleaseVersionLabel=forever -p:PreReleaseVersionIteration=116
+    -p:ForeverNuGetVersion=6.8.2-forever.1160 -p:Version=8.0.134-forever.1160 \
+    -p:PreReleaseVersionLabel=forever -p:PreReleaseVersionIteration=1160
 
 shopt -s nullglob
 out=artifacts/packages/Release
@@ -45,7 +45,7 @@ unzip -tq "${toolsets[0]}"
 # are release files; only the selected consumable packages go to package feeds.
 packages=()
 for id in Microsoft.NET.Build.Containers Microsoft.DotNet.ApiCompat.Tool Microsoft.DotNet.ApiCompat.Task; do
-    package="$out/Shipping/$id.8.0.134-forever.116.nupkg"
+    package="$out/Shipping/$id.8.0.134-forever.1160.nupkg"
     if [[ ! -f "$package" ]]; then
         echo "Expected one shipping package for $id." >&2
         exit 1
