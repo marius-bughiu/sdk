@@ -13,14 +13,16 @@ foreach ($id in $required) {
 }
 foreach ($pkg in $packages) { Copy-Item -LiteralPath $pkg.FullName -Destination (Join-Path $feed $pkg.Name) -ErrorAction Stop }
 # The private fork versions are resolved from this local Actions artifact on a clean runner.
-[xml]$config = Get-Content -Raw -LiteralPath 'NuGet.config'
+$configPath = Join-Path $root 'NuGet.config'
+$originalConfig = [IO.File]::ReadAllBytes($configPath)
+[xml]$config = Get-Content -Raw -LiteralPath $configPath
 $source = $config.CreateElement('add'); $source.SetAttribute('key', 'forever-clr-candidate'); $source.SetAttribute('value', $feed)
 $config.configuration.packageSources.AppendChild($source) | Out-Null
-$config.Save((Join-Path $root 'NuGet.config'))
 try {
+    $config.Save($configPath)
     & powershell -NoProfile -File eng/common/build.ps1 -restore -build -pack -ci -configuration Release /p:Test=false "/p:ForeverNuGetVersion=$nuget" "/p:Version=$version" /p:PreReleaseVersionLabel=forever /p:PreReleaseVersionIteration=116
     if ($LASTEXITCODE) { throw "SDK build failed with $LASTEXITCODE" }
-} finally { git restore --worktree -- NuGet.config }
+} finally { [IO.File]::WriteAllBytes($configPath, $originalConfig) }
 $tool = Get-Item -LiteralPath "artifacts/packages/Release/NonShipping/dotnet-toolset-internal-$version.zip"
 $output = New-Item -ItemType Directory -Path (Join-Path $Stage 'files') -Force
 Copy-Item -LiteralPath $tool.FullName -Destination $output.FullName

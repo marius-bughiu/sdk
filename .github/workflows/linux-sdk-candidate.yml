@@ -1,0 +1,43 @@
+name: Linux SDK toolset candidate
+on:
+  workflow_call:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  toolset:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Fetch and verify the same original-ID NuGet packages used by Windows
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 .github/fork-release/fetch-candidate.py .github/fork-release/windows-candidate.json nuget "$RUNNER_TEMP/nuget-candidate"
+          python3 .github/fork-release/verify-nuget-input.py "$RUNNER_TEMP/nuget-candidate" .github/fork-release/windows-candidate.json
+      - name: Build Linux SDK and check every shipped NuGet implementation and dependency manifest
+        shell: bash
+        run: |
+          export RELEASE_STAGE="$RUNNER_TEMP/sdk-stage" FOREVER_NUGET_INPUT="$RUNNER_TEMP/nuget-candidate"
+          mkdir "$RELEASE_STAGE"
+          bash .github/fork-release/build.sh
+          python3 .github/fork-release/verify-toolset.py "$RELEASE_STAGE/files/dotnet-toolset-internal-8.0.134-forever.116.zip" "$FOREVER_NUGET_INPUT" 8.0.134-forever.116 6.8.2-forever.116 "$RUNNER_TEMP/linux-toolset-receipt.json"
+      - name: Save toolset and three shipping package candidates
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ github.event_name == 'workflow_dispatch' && format('release-input-{0}', github.run_attempt) || format('linux-sdk-candidate-{0}', github.run_attempt) }}
+          path: ${{ runner.temp }}/sdk-stage
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Save the Linux SDK source and binary receipt
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux-sdk-receipt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/linux-toolset-receipt.json
+          if-no-files-found: error
+          retention-days: 7
