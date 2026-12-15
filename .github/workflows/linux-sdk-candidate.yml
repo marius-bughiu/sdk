@@ -25,10 +25,10 @@ jobs:
           export RELEASE_STAGE="$RUNNER_TEMP/sdk-stage" FOREVER_NUGET_INPUT="$RUNNER_TEMP/nuget-candidate"
           mkdir "$RELEASE_STAGE"
           bash .github/fork-release/build.sh
-          python3 .github/fork-release/verify-toolset.py "$RELEASE_STAGE/files/dotnet-toolset-internal-8.0.134-forever.116.zip" "$FOREVER_NUGET_INPUT" 8.0.134-forever.116 6.8.2-forever.116 "$RUNNER_TEMP/linux-toolset-receipt.json"
+          python3 .github/fork-release/verify-toolset.py "$RELEASE_STAGE/files/dotnet-toolset-internal-8.0.134-forever.1160.zip" "$FOREVER_NUGET_INPUT" 8.0.134-forever.1160 6.8.2-forever.1160 "$RUNNER_TEMP/linux-toolset-receipt.json"
       - name: Verify the upstream SDK assembly names, tokens and shipping versions
         shell: pwsh
-        run: ./.github/fork-release/check-sdk-identities.ps1 -Toolset "$env:RUNNER_TEMP/sdk-stage/files/dotnet-toolset-internal-8.0.134-forever.116.zip" -Version 8.0.134-forever.116
+        run: ./.github/fork-release/check-sdk-identities.ps1 -Toolset "$env:RUNNER_TEMP/sdk-stage/files/dotnet-toolset-internal-8.0.134-forever.1160.zip" -Version 8.0.134-forever.1160
       - name: Save toolset and three shipping package candidates
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

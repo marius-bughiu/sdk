@@ -2,8 +2,8 @@
 param([Parameter(Mandatory)][string]$InputDirectory,[Parameter(Mandatory)][string]$Stage)
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
-$version = '8.0.134-forever.116'
-$nuget = '6.8.2-forever.116'
+$version = '8.0.134-forever.1160'
+$nuget = '6.8.2-forever.1160'
 $root = (Get-Location).Path
 $feed = (New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'sdk-candidate-feed')).FullName
 $packages = @(Get-ChildItem -LiteralPath $InputDirectory -Recurse -File -Filter "*.$nuget.nupkg")
@@ -20,7 +20,7 @@ $source = $config.CreateElement('add'); $source.SetAttribute('key', 'forever-clr
 $config.configuration.packageSources.AppendChild($source) | Out-Null
 try {
     $config.Save($configPath)
-    & powershell -NoProfile -File eng/common/build.ps1 -restore -build -pack -ci -configuration Release /p:Test=false /p:DotNetUseShippingVersions=true "/p:ForeverNuGetVersion=$nuget" "/p:Version=$version" /p:PreReleaseVersionLabel=forever /p:PreReleaseVersionIteration=116
+    & powershell -NoProfile -File eng/common/build.ps1 -restore -build -pack -ci -configuration Release /p:Test=false /p:DotNetUseShippingVersions=true "/p:ForeverNuGetVersion=$nuget" "/p:Version=$version" /p:PreReleaseVersionLabel=forever /p:PreReleaseVersionIteration=1160
     if ($LASTEXITCODE) { throw "SDK build failed with $LASTEXITCODE" }
 } finally { [IO.File]::WriteAllBytes($configPath, $originalConfig) }
 $tool = Get-Item -LiteralPath "artifacts/packages/Release/NonShipping/dotnet-toolset-internal-$version.zip"
