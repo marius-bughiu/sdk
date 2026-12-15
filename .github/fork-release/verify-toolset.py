@@ -22,18 +22,31 @@ def verify(toolset, feed, version, nuget, receipt):
                 raise ValueError(f'Unexpected SDK {stamp}: {lines[:2]}')
         for name in keys:
             filename = name + '.dll'
-            digest = sha(archive.read(filename))
+            copies = [path for path in archive.namelist() if path.rsplit('/',1)[-1].lower() == filename.lower()]
+            if filename not in copies:
+                raise ValueError(f'The main SDK implementation {filename} is missing')
             with zipfile.ZipFile(feed / f'{name}.{nuget}.nupkg') as nupkg:
-                matches = [p for p in nupkg.namelist() if p.rsplit('/',1)[-1].lower() == filename.lower() and sha(nupkg.read(p)) == digest]
-            if not matches:
-                raise ValueError(f'{filename} does not match the pinned NuGet candidate')
-            result[filename] = {'sha256':digest, 'package':name, 'assets':matches}
-        manifests = [n for n in archive.namelist() if '/' not in n and n.endswith('.deps.json')]
-        for name in ('NuGet.Configuration','NuGet.Protocol'):
-            if not any(f'{name}/{nuget}' in json.loads(archive.read(m))['libraries'] for m in manifests):
-                raise ValueError(f'SDK dependency manifests do not pin {name}/{nuget}')
+                candidates = {p:sha(nupkg.read(p)) for p in nupkg.namelist() if p.rsplit('/',1)[-1].lower() == filename.lower()}
+            for path in copies:
+                digest = sha(archive.read(path))
+                matches = [p for p, value in candidates.items() if value == digest]
+                if not matches:
+                    raise ValueError(f'{path} does not match the pinned NuGet candidate')
+                result[path] = {'sha256':digest, 'package':name, 'assets':matches}
+        versions = {}
+        for path in archive.namelist():
+            if path.endswith('.deps.json'):
+                libraries = json.loads(archive.read(path)).get('libraries', {})
+                for name in ('NuGet.Configuration','NuGet.Protocol'):
+                    selected = [key for key in libraries if key.split('/')[0] == name]
+                    if selected and selected != [f'{name}/{nuget}']:
+                        raise ValueError(f'{path} pins unexpected versions of {name}: {selected}')
+                    if selected:
+                        versions.setdefault(name, []).append(path)
+        if set(versions) != {'NuGet.Configuration','NuGet.Protocol'}:
+            raise ValueError('Missing reviewed NuGet identities in the SDK dependency manifests')
     pin=json.loads(Path('.github/fork-release/windows-candidate.json').read_text())['nuget']
-    data={'sdk': version, 'sdkSource': source, 'nuget':nuget, 'nugetInput':pin, 'assemblies':result}
+    data={'sdk': version, 'sdkSource': source, 'nuget':nuget, 'nugetInput':pin, 'assemblies':result, 'dependencyManifests':versions}
     receipt.write_text(json.dumps(data,indent=2)+'\n')
     print(json.dumps(data,indent=2))
 
