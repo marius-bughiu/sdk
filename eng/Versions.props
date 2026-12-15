@@ -89,7 +89,8 @@
     <SdkNuGetPackageVersion Condition="'$(SdkNuGetPackageVersion)' == ''">6.8.2-rc.3</SdkNuGetPackageVersion>
     <NuGetBuildTasksPackageVersion>$(SdkNuGetPackageVersion)</NuGetBuildTasksPackageVersion>
     <NuGetBuildTasksConsolePackageVersion>$(SdkNuGetPackageVersion)</NuGetBuildTasksConsolePackageVersion>
-    <NuGetLocalizationPackageVersion>$(SdkNuGetPackageVersion)</NuGetLocalizationPackageVersion>
+    <!-- The upstream localization package contains satellite resources only. -->
+    <NuGetLocalizationPackageVersion>6.8.2-rc.3</NuGetLocalizationPackageVersion>
     <NuGetBuildTasksPackPackageVersion>$(SdkNuGetPackageVersion)</NuGetBuildTasksPackPackageVersion>
     <NuGetCommandLineXPlatPackageVersion>$(SdkNuGetPackageVersion)</NuGetCommandLineXPlatPackageVersion>
     <NuGetProjectModelPackageVersion>$(SdkNuGetPackageVersion)</NuGetProjectModelPackageVersion>

@@ -7,7 +7,7 @@ $nuget = '6.8.2-forever.116'
 $root = (Get-Location).Path
 $feed = (New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'sdk-candidate-feed')).FullName
 $packages = @(Get-ChildItem -LiteralPath $InputDirectory -Recurse -File -Filter "*.$nuget.nupkg")
-$required = @('NuGet.Protocol','NuGet.Configuration','NuGet.Commands','NuGet.Build.Tasks','NuGet.Build.Tasks.Console','NuGet.Build.Tasks.Pack','NuGet.CommandLine.XPlat','NuGet.Localization','Microsoft.Build.NuGetSdkResolver')
+$required = @('NuGet.Protocol','NuGet.Configuration','NuGet.Commands','NuGet.Build.Tasks','NuGet.Build.Tasks.Console','NuGet.Build.Tasks.Pack','NuGet.CommandLine.XPlat','Microsoft.Build.NuGetSdkResolver')
 foreach ($id in $required) {
     if (@($packages | Where-Object Name -eq "$id.$nuget.nupkg").Count -ne 1) { throw "Missing or ambiguous source-built $id" }
 }
