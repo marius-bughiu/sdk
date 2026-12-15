@@ -12,8 +12,25 @@ stage=${RELEASE_STAGE:?Set RELEASE_STAGE to an empty absolute directory}
     exit 1
 }
 
-# Match the upstream Linux CI path. Signing and uploading are separate jobs.
-./eng/common/build.sh --restore --build --pack --ci --configuration Release -p:Test=false
+# Restore the fork's code-bearing NuGet packages in the candidate checkout. The
+# NuGet.Localization satellite package keeps its independent upstream version.
+input=${FOREVER_NUGET_INPUT:?Set FOREVER_NUGET_INPUT to the verified original-ID NuGet package directory}
+[[ -f "$input/receipt.json" ]] || { echo 'Missing NuGet source receipt.' >&2; exit 1; }
+original_config=$(mktemp "${RUNNER_TEMP:-/tmp}/forever-nuget-config.XXXXXXXX")
+cp -- NuGet.config "$original_config"
+trap 'cp -- "$original_config" NuGet.config; rm -f -- "$original_config"' EXIT
+python3 - "$input" <<'PYTHON'
+from pathlib import Path
+import sys
+from xml.etree import ElementTree as ET
+path=Path('NuGet.config')
+tree=ET.parse(path)
+ET.SubElement(tree.getroot().find('packageSources'),'add',key='forever-clr-candidate',value=str(Path(sys.argv[1]).resolve()))
+tree.write(path,encoding='utf-8',xml_declaration=True)
+PYTHON
+./eng/common/build.sh --restore --build --pack --ci --configuration Release -p:Test=false -p:DotNetUseShippingVersions=true \
+    -p:ForeverNuGetVersion=6.8.2-forever.116 -p:Version=8.0.134-forever.116 \
+    -p:PreReleaseVersionLabel=forever -p:PreReleaseVersionIteration=116
 
 shopt -s nullglob
 out=artifacts/packages/Release
@@ -28,13 +45,13 @@ unzip -tq "${toolsets[0]}"
 # are release files; only the selected consumable packages go to package feeds.
 packages=()
 for id in Microsoft.NET.Build.Containers Microsoft.DotNet.ApiCompat.Tool Microsoft.DotNet.ApiCompat.Task; do
-    candidates=("$out"/Shipping/"$id".[0-9]*.nupkg)
-    if (( ${#candidates[@]} != 1 )); then
+    package="$out/Shipping/$id.8.0.134-forever.116.nupkg"
+    if [[ ! -f "$package" ]]; then
         echo "Expected one shipping package for $id." >&2
         exit 1
     fi
-    unzip -tq "${candidates[0]}"
-    packages+=("${candidates[0]}")
+    unzip -tq "$package"
+    packages+=("$package")
 done
 
 mkdir "$stage/files" "$stage/packages"

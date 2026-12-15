@@ -85,18 +85,21 @@
   </PropertyGroup>
   <PropertyGroup>
     <!-- Dependencies from https://github.com/nuget/nuget.client -->
-    <NuGetBuildTasksPackageVersion>6.8.2-rc.3</NuGetBuildTasksPackageVersion>
-    <NuGetBuildTasksConsolePackageVersion>6.8.2-rc.3</NuGetBuildTasksConsolePackageVersion>
+    <SdkNuGetPackageVersion Condition="'$(ForeverNuGetVersion)' != ''">$(ForeverNuGetVersion)</SdkNuGetPackageVersion>
+    <SdkNuGetPackageVersion Condition="'$(SdkNuGetPackageVersion)' == ''">6.8.2-rc.3</SdkNuGetPackageVersion>
+    <NuGetBuildTasksPackageVersion>$(SdkNuGetPackageVersion)</NuGetBuildTasksPackageVersion>
+    <NuGetBuildTasksConsolePackageVersion>$(SdkNuGetPackageVersion)</NuGetBuildTasksConsolePackageVersion>
+    <!-- The upstream localization package contains satellite resources only. -->
     <NuGetLocalizationPackageVersion>6.8.2-rc.3</NuGetLocalizationPackageVersion>
-    <NuGetBuildTasksPackPackageVersion>6.8.2-rc.3</NuGetBuildTasksPackPackageVersion>
-    <NuGetCommandLineXPlatPackageVersion>6.8.2-rc.3</NuGetCommandLineXPlatPackageVersion>
-    <NuGetProjectModelPackageVersion>6.8.2-rc.3</NuGetProjectModelPackageVersion>
-    <MicrosoftBuildNuGetSdkResolverPackageVersion>6.8.2-rc.3</MicrosoftBuildNuGetSdkResolverPackageVersion>
-    <NuGetCommonPackageVersion>6.8.2-rc.3</NuGetCommonPackageVersion>
-    <NuGetConfigurationPackageVersion>6.8.2-rc.3</NuGetConfigurationPackageVersion>
-    <NuGetFrameworksPackageVersion>6.8.2-rc.3</NuGetFrameworksPackageVersion>
-    <NuGetPackagingPackageVersion>6.8.2-rc.3</NuGetPackagingPackageVersion>
-    <NuGetVersioningPackageVersion>6.8.2-rc.3</NuGetVersioningPackageVersion>
+    <NuGetBuildTasksPackPackageVersion>$(SdkNuGetPackageVersion)</NuGetBuildTasksPackPackageVersion>
+    <NuGetCommandLineXPlatPackageVersion>$(SdkNuGetPackageVersion)</NuGetCommandLineXPlatPackageVersion>
+    <NuGetProjectModelPackageVersion>$(SdkNuGetPackageVersion)</NuGetProjectModelPackageVersion>
+    <MicrosoftBuildNuGetSdkResolverPackageVersion>$(SdkNuGetPackageVersion)</MicrosoftBuildNuGetSdkResolverPackageVersion>
+    <NuGetCommonPackageVersion>$(SdkNuGetPackageVersion)</NuGetCommonPackageVersion>
+    <NuGetConfigurationPackageVersion>$(SdkNuGetPackageVersion)</NuGetConfigurationPackageVersion>
+    <NuGetFrameworksPackageVersion>$(SdkNuGetPackageVersion)</NuGetFrameworksPackageVersion>
+    <NuGetPackagingPackageVersion>$(SdkNuGetPackageVersion)</NuGetPackagingPackageVersion>
+    <NuGetVersioningPackageVersion>$(SdkNuGetPackageVersion)</NuGetVersioningPackageVersion>
     <NuGetPackagingVersion>$(NuGetPackagingPackageVersion)</NuGetPackagingVersion>
     <NuGetProjectModelVersion>$(NuGetProjectModelPackageVersion)</NuGetProjectModelVersion>
   </PropertyGroup>
