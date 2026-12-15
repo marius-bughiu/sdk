@@ -1,0 +1,11 @@
+{
+  "nuget": {
+    "repository": "NuGet.Client",
+    "run": 49658818443,
+    "sha": "9ad89065ec9fb7035fa6f5d90d5fdfb90f7130b5",
+    "source": "dd21058fd4f347d88f04e40932fc3f778f0ac946",
+    "id": 16935856584,
+    "name": "sdk-nuget-input-1",
+    "sha256": "919af75bdf31074958d9053acb42cd2d6623dc42c42bfe588f82aec461c7311d"
+  }
+}
