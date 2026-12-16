@@ -29,8 +29,9 @@ jobs:
           python3 .github/fork-release/verify-toolset.py "$RELEASE_STAGE/files/dotnet-toolset-internal-8.0.134-forever.1160.zip" "$FOREVER_NUGET_INPUT" 8.0.134-forever.1160 6.8.2-forever.1160 "$RUNNER_TEMP/linux-toolset-receipt.json"
       - name: Run SDK trust-list tests and verify the formatter and trust sets in the Linux toolset
         run: |
-          dotnet test src/Tests/trustedroots.Tests/trustedroots.Tests.csproj -c Release --logger "trx;LogFileName=trustedroots.trx" --results-directory "$RUNNER_TEMP/trust-results"
-          python3 -c 'import sys, xml.etree.ElementTree as ET; counts=ET.parse(sys.argv[1]).find(".//{*}Counters"); assert counts is not None and int(counts.attrib["passed"]) > 0 and counts.attrib["failed"] == "0"' "$RUNNER_TEMP/trust-results/trustedroots.trx"
+          redist="$GITHUB_WORKSPACE/artifacts/bin/redist/Release"
+          ./.dotnet/dotnet "$redist/trustedroots.Tests.dll" -noautoreporters -noRepoInference -dotnetPath "$redist/dotnet/dotnet" -xml "$RUNNER_TEMP/trustedroots.xml"
+          python3 -c 'import sys, xml.etree.ElementTree as ET; suite=ET.parse(sys.argv[1]).find("assembly"); assert suite is not None and int(suite.attrib["passed"]) > 0 and suite.attrib["failed"] == "0"' "$RUNNER_TEMP/trustedroots.xml"
           python3 .github/fork-release/verify-sdk-payloads.py "$RUNNER_TEMP/sdk-stage/files/dotnet-toolset-internal-8.0.134-forever.1160.zip" --format-package "$RUNNER_TEMP/format-pack/dotnet-format.8.1.657407-forever.1160.nupkg" --receipt "$RUNNER_TEMP/sdk-trust-format.json"
       - name: Verify the upstream SDK assembly names, tokens and shipping versions
         shell: pwsh
