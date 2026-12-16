@@ -23,11 +23,18 @@ runs:
         git apply (Join-Path $scripts 'format-project-graph.patch')
         if ($LASTEXITCODE) { exit $LASTEXITCODE }
         Copy-Item (Join-Path $scripts 'AnalyzerRunnerTests.cs') tests/Analyzers/AnalyzerRunnerTests.cs
-        dotnet test tests/dotnet-format.UnitTests.csproj -c Release --filter FullyQualifiedName~AnalyzerRunnerTests.ChecksSharedProjectReferences -p:ContinuousIntegrationBuild=true --logger "trx;LogFileName=formatter.trx" --results-directory "$env:RUNNER_TEMP/format-results"
+        # Arcade derives the upstream CLR and file versions (8.1.13.7407) from the build that produced 8.1.657407.
+        $stamping = @('-p:DotNetUseShippingVersions=true', '-p:OfficialBuildId=20251124.7')
+        dotnet test tests/dotnet-format.UnitTests.csproj -c Release @stamping --filter FullyQualifiedName~AnalyzerRunnerTests.ChecksSharedProjectReferences -p:ContinuousIntegrationBuild=true --logger "trx;LogFileName=formatter.trx" --results-directory "$env:RUNNER_TEMP/format-results"
         if ($LASTEXITCODE) { exit $LASTEXITCODE }
         [xml]$result = Get-Content -Raw (Join-Path $env:RUNNER_TEMP 'format-results/formatter.trx')
         if ([int]$result.TestRun.ResultSummary.Counters.passed -ne 2) { throw 'Expected both formatter graph cases to pass' }
         $feed = Join-Path $env:RUNNER_TEMP 'format-pack'
-        dotnet pack src/dotnet-format.csproj -c Release -o $feed -p:PackageVersion=8.1.657407-forever.1160 -p:ContinuousIntegrationBuild=true
+        dotnet pack src/dotnet-format.csproj -c Release -o $feed @stamping -p:PackageVersion=8.1.657407-forever.1160 -p:ContinuousIntegrationBuild=true
         if ($LASTEXITCODE) { exit $LASTEXITCODE }
-        if (!(Test-Path (Join-Path $feed 'dotnet-format.8.1.657407-forever.1160.nupkg'))) { throw 'Missing source-built formatter package' }
+        $package = [IO.Compression.ZipFile]::OpenRead((Join-Path $feed 'dotnet-format.8.1.657407-forever.1160.nupkg'))
+        try {
+          $dll = Join-Path $env:RUNNER_TEMP 'dotnet-format-stamp.dll'
+          [IO.Compression.ZipFileExtensions]::ExtractToFile($package.GetEntry('tools/net8.0/any/dotnet-format.dll'), $dll, $true)
+          & (Join-Path $scripts 'check-format-identity.ps1') -Assembly $dll
+        } finally { $package.Dispose() }
