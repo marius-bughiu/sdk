@@ -42,7 +42,7 @@ def main():
             '<Version>1.0.0</Version></PropertyGroup></Project>')
         (tmp / 'Library/Library.cs').write_text('public static class Library { public static string Text() => "Local package restored."; }')
         (tmp / 'App/App.csproj').write_text('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup>'
-            '<TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType></PropertyGroup>'
+            '<TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><UseAppHost>false</UseAppHost></PropertyGroup>'
             '<ItemGroup><PackageReference Include="Forever.Tests.LocalLibrary" Version="1.0.0"/></ItemGroup></Project>')
         (tmp / 'App/Program.cs').write_text('System.Console.WriteLine(Library.Text());')
         for args in [['pack', 'Library/Library.csproj', '-c', 'Release', '-o', 'feed'],
