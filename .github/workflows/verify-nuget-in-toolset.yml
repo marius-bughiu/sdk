@@ -1,0 +1,30 @@
+name: Verify NuGet in the SDK toolset
+on:
+  workflow_dispatch:
+    inputs:
+      build_run:
+        description: Successful canonical SDK build run
+        type: string
+        required: true
+      nuget_commit:
+        description: Immutable NuGet source commit for the test fixtures
+        type: string
+        required: true
+        default: 1a1973d437c1aa60482e8ecd5e6cd5af1b379128
+      sdk_version:
+        description: Version of the SDK toolset in the build
+        type: string
+        required: true
+        default: 8.0.134-forever.1160
+permissions:
+  actions: read
+  contents: read
+jobs:
+  verify:
+    uses: marius-bughiu/dotnet/.github/workflows/test-packaged-nuget.yml@ee3e39d0980c918803a994cc92a96505cedd3605
+    with:
+      build_run: ${{ inputs.build_run }}
+      tooling_commit: ee3e39d0980c918803a994cc92a96505cedd3605
+      nuget_commit: ${{ inputs.nuget_commit }}
+      sdk_version: ${{ inputs.sdk_version }}
+      layout: toolset

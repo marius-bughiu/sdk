@@ -9,6 +9,7 @@ on:
       - '.github/fork-release/toolset-candidate.ps1'
       - '.github/fork-release/verify-toolset.py'
       - '.github/fork-release/check-sdk-identities.ps1'
+      - '.github/fork-release/check-format-identity.ps1'
       - '.github/fork-release/verify-nuget-input.py'
       - '.github/workflows/windows-sdk-candidate.yml'
       - '.github/actions/build-format/action.yml'
