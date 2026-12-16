@@ -20,6 +20,7 @@ on:
       - 'src/Layout/redist/trustedroots/**'
       - 'src/Tests/trustedroots.Tests/**'
       - 'eng/Versions.props'
+      - 'eng/Version.Details.xml'
       - '.github/fork-release/build.sh'
       - '.github/workflows/linux-sdk-candidate.yml'
       - '.github/workflows/fork-build.yml'
