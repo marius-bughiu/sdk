@@ -56,3 +56,6 @@
 *.jpg  	binary
 *.png 	binary
 *.gif 	binary
+
+# Preserve the exact published SDK trust lists on every platform.
+/src/Layout/redist/trustedroots/*.pem -text
