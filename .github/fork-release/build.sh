@@ -16,20 +16,23 @@ stage=${RELEASE_STAGE:?Set RELEASE_STAGE to an empty absolute directory}
 # NuGet.Localization satellite package keeps its independent upstream version.
 input=${FOREVER_NUGET_INPUT:?Set FOREVER_NUGET_INPUT to the verified original-ID NuGet package directory}
 [[ -f "$input/receipt.json" ]] || { echo 'Missing NuGet source receipt.' >&2; exit 1; }
+format_package="${RUNNER_TEMP:?}/format-pack/dotnet-format.8.1.657407-forever.1160.nupkg"
+[[ -s "$format_package" ]] || { echo 'Missing source-built formatter.' >&2; exit 1; }
 original_config=$(mktemp "${RUNNER_TEMP:-/tmp}/forever-nuget-config.XXXXXXXX")
 cp -- NuGet.config "$original_config"
 trap 'cp -- "$original_config" NuGet.config; rm -f -- "$original_config"' EXIT
-python3 - "$input" <<'PYTHON'
+python3 - "$input" "$(dirname "$format_package")" <<'PYTHON'
 from pathlib import Path
 import sys
 from xml.etree import ElementTree as ET
 path=Path('NuGet.config')
 tree=ET.parse(path)
 ET.SubElement(tree.getroot().find('packageSources'),'add',key='forever-clr-candidate',value=str(Path(sys.argv[1]).resolve()))
+ET.SubElement(tree.getroot().find('packageSources'),'add',key='forever-clr-formatter',value=str(Path(sys.argv[2]).resolve()))
 tree.write(path,encoding='utf-8',xml_declaration=True)
 PYTHON
 ./eng/common/build.sh --restore --build --pack --ci --configuration Release -p:Test=false -p:DotNetUseShippingVersions=true \
-    -p:ForeverNuGetVersion=6.8.2-forever.1160 -p:Version=8.0.134-forever.1160 \
+    -p:DotnetFormatVersion=8.1.657407-forever.1160 -p:ForeverNuGetVersion=6.8.2-forever.1160 -p:Version=8.0.134-forever.1160 \
     -p:PreReleaseVersionLabel=forever -p:PreReleaseVersionIteration=1160
 
 shopt -s nullglob

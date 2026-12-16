@@ -1,0 +1,33 @@
+name: Build the .NET 8 formatter from the SDK's reviewed source
+description: Test the downlevel project graph change and build the formatter package for the SDK.
+runs:
+  using: composite
+  steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        repository: dotnet/format
+        ref: a8be5ff9c558f921f565c461dd7688905f84742a
+        path: .format-source
+        persist-credentials: false
+    - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+      with:
+        dotnet-version: 8.0.134
+    - name: Apply the .NET 8 backport and run its project graph tests
+      shell: pwsh
+      working-directory: .format-source
+      run: |
+        $scripts = Join-Path $env:GITHUB_WORKSPACE '.github/fork-release'
+        [xml]$manifest = Get-Content -Raw (Join-Path $env:GITHUB_WORKSPACE 'eng/Version.Details.xml')
+        $pinned = ($manifest.Dependencies.ProductDependencies.Dependency | Where-Object Name -eq 'dotnet-format').Sha
+        if (!$pinned -or (git rev-parse HEAD) -ne $pinned) { throw 'Formatter checkout differs from the SDK source pin' }
+        git apply (Join-Path $scripts 'format-project-graph.patch')
+        if ($LASTEXITCODE) { exit $LASTEXITCODE }
+        Copy-Item (Join-Path $scripts 'AnalyzerRunnerTests.cs') tests/Analyzers/AnalyzerRunnerTests.cs
+        dotnet test tests/dotnet-format.UnitTests.csproj -c Release --filter FullyQualifiedName~AnalyzerRunnerTests.ChecksSharedProjectReferences -p:ContinuousIntegrationBuild=true --logger "trx;LogFileName=formatter.trx" --results-directory "$env:RUNNER_TEMP/format-results"
+        if ($LASTEXITCODE) { exit $LASTEXITCODE }
+        [xml]$result = Get-Content -Raw (Join-Path $env:RUNNER_TEMP 'format-results/formatter.trx')
+        if ([int]$result.TestRun.ResultSummary.Counters.passed -ne 2) { throw 'Expected both formatter graph cases to pass' }
+        $feed = Join-Path $env:RUNNER_TEMP 'format-pack'
+        dotnet pack src/dotnet-format.csproj -c Release -o $feed -p:PackageVersion=8.1.657407-forever.1160 -p:ContinuousIntegrationBuild=true
+        if ($LASTEXITCODE) { exit $LASTEXITCODE }
+        if (!(Test-Path (Join-Path $feed 'dotnet-format.8.1.657407-forever.1160.nupkg'))) { throw 'Missing source-built formatter package' }
