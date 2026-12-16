@@ -15,6 +15,7 @@ on:
       - '.github/fork-release/format-project-graph.patch'
       - '.github/fork-release/AnalyzerRunnerTests.cs'
       - '.github/fork-release/verify-sdk-payloads.py'
+      - '.github/fork-release/test-sdk-nuget-consumer.py'
       - 'src/Layout/redist/trustedroots/**'
       - 'src/Tests/trustedroots.Tests/**'
       - 'eng/Versions.props'
@@ -77,6 +78,9 @@ jobs:
       - name: Build Windows SDK with the reviewed NuGet implementation
         shell: pwsh
         run: ./.github/fork-release/toolset-candidate.ps1 -InputDirectory "$env:RUNNER_TEMP/nuget-candidate" -Stage "$env:RUNNER_TEMP/sdk-stage"
+      - name: Pack, restore, build and run with the candidate SDK's net8.0 NuGet.Packaging
+        shell: pwsh
+        run: python .github/fork-release/test-sdk-nuget-consumer.py artifacts/bin/redist/Release/dotnet "$env:RUNNER_TEMP/nuget-candidate"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: windows-sdk-toolset-${{ github.run_attempt }}

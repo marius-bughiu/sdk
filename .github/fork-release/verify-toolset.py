@@ -13,7 +13,7 @@ def sha(data):
 
 def verify(toolset, feed, version, nuget, receipt):
     source = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
-    keys = ('NuGet.Configuration', 'NuGet.Protocol', 'NuGet.Commands', 'NuGet.Credentials', 'NuGet.Build.Tasks')
+    keys = ('NuGet.Configuration', 'NuGet.Protocol', 'NuGet.Commands', 'NuGet.Credentials', 'NuGet.Build.Tasks', 'NuGet.Packaging')
     result = {}
     with zipfile.ZipFile(toolset) as archive:
         for stamp in ('.toolsetversion', '.version'):
@@ -32,6 +32,8 @@ def verify(toolset, feed, version, nuget, receipt):
                 matches = [p for p, value in candidates.items() if value == digest]
                 if not matches:
                     raise ValueError(f'{path} does not match the pinned NuGet candidate')
+                if path == 'NuGet.Packaging.dll' and 'lib/net8.0/NuGet.Packaging.dll' not in matches:
+                    raise ValueError('Main SDK NuGet.Packaging.dll must match the serviced net8.0 package asset')
                 result[path] = {'sha256':digest, 'package':name, 'assets':matches}
         versions = {}
         for path in archive.namelist():

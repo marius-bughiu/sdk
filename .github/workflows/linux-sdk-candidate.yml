@@ -27,6 +27,8 @@ jobs:
           mkdir "$RELEASE_STAGE"
           bash .github/fork-release/build.sh
           python3 .github/fork-release/verify-toolset.py "$RELEASE_STAGE/files/dotnet-toolset-internal-8.0.134-forever.1160.zip" "$FOREVER_NUGET_INPUT" 8.0.134-forever.1160 6.8.2-forever.1160 "$RUNNER_TEMP/linux-toolset-receipt.json"
+      - name: Pack, restore, build and run with the candidate SDK's net8.0 NuGet.Packaging
+        run: python3 .github/fork-release/test-sdk-nuget-consumer.py artifacts/bin/redist/Release/dotnet "$RUNNER_TEMP/nuget-candidate"
       - name: Run SDK trust-list tests and verify the formatter and trust sets in the Linux toolset
         run: |
           redist="$GITHUB_WORKSPACE/artifacts/bin/redist/Release"
